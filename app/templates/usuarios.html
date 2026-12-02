@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import errores_lista %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<h1>Usuarios</h1>
+<div class="dos-col">
+  <section>
+    <h2>Cuentas</h2>
+    <div class="tabla-wrap"><table>
+      <caption class="solo-lectores">Usuarios del sistema</caption>
+      <thead><tr><th scope="col">Nombre</th><th scope="col">Usuario</th><th scope="col">Rol</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+      <tbody>{% for x in usuarios %}
+        <tr><td data-label="Nombre">{{ x.nombre }}</td><td data-label="Usuario">{{ x.username }}</td><td data-label="Rol">{{ x.rol }}</td>
+            <td data-label="Estado"><span class="chip {{ 'chip-verde' if x.activo else 'chip-gris' }}">{{ 'Activo' if x.activo else 'Inactivo' }}</span></td>
+            <td data-label="Acción">{% if x.id != usuario.id %}
+              <form method="post" action="/usuarios/{{ x.id }}/estado" class="en-linea">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <button class="btn btn-claro btn-sm" type="submit">{{ 'Desactivar' if x.activo else 'Activar' }}</button>
+              </form>{% else %}<small>(tú)</small>{% endif %}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Nuevo usuario</h2>
+    {{ errores_lista(errores, none) }}
+    <form method="post" action="/usuarios" class="formulario" novalidate>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="nombre">Nombre completo</label>
+      <input id="nombre" name="nombre" required maxlength="100" value="{{ form.nombre or '' }}">
+      <label for="username">Usuario (minúsculas)</label>
+      <input id="username" name="username" required maxlength="50" autocomplete="off" value="{{ form.username or '' }}">
+      <label for="password">Contraseña (mínimo 8 caracteres)</label>
+      <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+      <label for="rol">Rol</label>
+      <select id="rol" name="rol">
+        <option value="operador" {{ 'selected' if form.rol != 'admin' }}>Operador (consulta y registra)</option>
+        <option value="admin" {{ 'selected' if form.rol == 'admin' }}>Administrador (también elimina y gestiona usuarios)</option>
+      </select>
+      <button class="btn btn-primario" type="submit">Crear usuario</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import errores_lista %}
+{% block titulo %}{{ 'Nuevo producto' if modo == 'nuevo' else 'Editar producto' }}{% endblock %}
+{% block contenido %}
+<h1>{{ 'Nuevo producto' if modo == 'nuevo' else 'Editar producto' }}</h1>
+{{ errores_lista(errores, none) }}
+<form method="post" class="formulario ancho" action="{{ '/productos/nuevo' if modo == 'nuevo' else '/productos/' ~ pid ~ '/editar' }}" novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="grid-2">
+    <div><label for="sku">SKU (código único)</label>
+      <input id="sku" name="sku" required maxlength="30" value="{{ p.sku or '' }}" placeholder="Ej. COM-010"></div>
+    <div><label for="nombre">Nombre</label>
+      <input id="nombre" name="nombre" required maxlength="120" value="{{ p.nombre or '' }}"></div>
+    <div><label for="categoria_id">Categoría</label>
+      <select id="categoria_id" name="categoria_id">
+        <option value="">Sin categoría</option>
+        {% for c in categorias %}<option value="{{ c.id }}" {{ 'selected' if p.categoria_id|string == c.id|string }}>{{ c.nombre }}</option>{% endfor %}
+      </select></div>
+    <div><label for="precio">Precio (MXN)</label>
+      <input id="precio" name="precio" inputmode="decimal" required value="{{ p.precio if p.precio is not none else '' }}" placeholder="0.00"></div>
+    <div><label for="stock_minimo">Stock mínimo (alerta)</label>
+      <input id="stock_minimo" name="stock_minimo" type="number" min="0" required value="{{ p.stock_minimo if p.stock_minimo is not none else 5 }}"></div>
+    {% if modo == 'nuevo' %}
+    <div><label for="existencia">Existencia inicial</label>
+      <input id="existencia" name="existencia" type="number" min="0" value="{{ p.existencia or 0 }}"></div>
+    {% else %}
+    <div><span class="etq">Existencia actual</span><p class="dato">{{ p.existencia }} unidades <small>(cambia con entradas y salidas)</small></p></div>
+    {% endif %}
+  </div>
+  <label for="descripcion">Descripción (opcional)</label>
+  <textarea id="descripcion" name="descripcion" rows="3">{{ p.descripcion or '' }}</textarea>
+  <label class="check"><input type="checkbox" name="activo" {{ 'checked' if p.activo }}> Producto activo</label>
+  <div class="acciones">
+    <button class="btn btn-primario" type="submit">Guardar</button>
+    <a class="btn btn-claro" href="{{ '/productos' if modo == 'nuevo' else '/productos/' ~ pid }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

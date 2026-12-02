@@ -1,0 +1,25 @@
+{% macro paginacion(pagina, paginas, base_qs, ruta) %}
+{% if paginas > 1 %}
+<nav class="paginacion" aria-label="Paginación">
+  {% if pagina > 1 %}<a class="btn btn-claro btn-sm" href="{{ ruta }}?{% if base_qs %}{{ base_qs }}&amp;{% endif %}pagina={{ pagina - 1 }}">&laquo; Anterior</a>{% endif %}
+  <span>Página {{ pagina }} de {{ paginas }}</span>
+  {% if pagina < paginas %}<a class="btn btn-claro btn-sm" href="{{ ruta }}?{% if base_qs %}{{ base_qs }}&amp;{% endif %}pagina={{ pagina + 1 }}">Siguiente &raquo;</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro errores_lista(errores, error) %}
+{% if errores or error %}
+<div class="aviso aviso-error" role="alert">
+  {% if error %}<p>{{ error }}</p>{% endif %}
+  {% if errores %}<p><strong>Corrige lo siguiente:</strong></p><ul>{% for e in errores %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro etiqueta_stock(p) %}
+{% if not p.activo %}<span class="chip chip-gris">Inactivo</span>
+{% elif p.existencia == 0 %}<span class="chip chip-rojo">Agotado</span>
+{% elif p.existencia <= p.stock_minimo %}<span class="chip chip-amarillo">Bajo stock</span>
+{% else %}<span class="chip chip-verde">Disponible</span>{% endif %}
+{% endmacro %}

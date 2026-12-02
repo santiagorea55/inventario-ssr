@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import etiqueta_stock %}
+{% block titulo %}{{ p.nombre }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>{{ p.nombre }}</h1>
+  <div class="acciones">
+    <a class="btn btn-claro" href="/productos/{{ p.id }}/editar">Editar</a>
+    {% if p.activo %}<a class="btn btn-primario" href="/movimientos/nuevo?producto={{ p.id }}">Registrar movimiento</a>{% endif %}
+  </div>
+</div>
+<dl class="ficha">
+  <div><dt>SKU</dt><dd>{{ p.sku }}</dd></div>
+  <div><dt>Categoría</dt><dd>{{ p.categoria or 'Sin categoría' }}</dd></div>
+  <div><dt>Precio</dt><dd>{{ p.precio | moneda }}</dd></div>
+  <div><dt>Existencia</dt><dd>{{ p.existencia }} {{ etiqueta_stock(p) }}</dd></div>
+  <div><dt>Stock mínimo</dt><dd>{{ p.stock_minimo }}</dd></div>
+  <div><dt>Valor en inventario</dt><dd>{{ (p.precio * p.existencia) | moneda }}</dd></div>
+  <div><dt>Registrado</dt><dd>{{ p.creado_en | fecha }}</dd></div>
+</dl>
+{% if p.descripcion %}<p>{{ p.descripcion }}</p>{% endif %}
+
+<h2>Historial reciente</h2>
+{% if movimientos %}
+<div class="tabla-wrap"><table>
+  <caption class="solo-lectores">Últimos movimientos del producto</caption>
+  <thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col" class="num">Cantidad</th><th scope="col">Motivo</th><th scope="col">Usuario</th></tr></thead>
+  <tbody>{% for m in movimientos %}
+    <tr><td data-label="Fecha">{{ m.fecha | fecha }}</td>
+        <td data-label="Tipo"><span class="chip {{ 'chip-verde' if m.tipo == 'entrada' else 'chip-rojo' }}">{{ m.tipo }}</span></td>
+        <td data-label="Cantidad" class="num">{{ m.cantidad }}</td>
+        <td data-label="Motivo">{{ m.motivo or '—' }}</td><td data-label="Usuario">{{ m.usuario or '—' }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<p class="vacio-txt">Este producto aún no tiene movimientos.</p>{% endif %}
+
+{% if usuario.rol == 'admin' %}
+<form method="post" action="/productos/{{ p.id }}/eliminar" data-confirm="¿Eliminar este producto definitivamente?" class="zona-peligro">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <p>Eliminar solo es posible si no tiene movimientos; en caso contrario, desactívalo al editar.</p>
+  <button class="btn btn-peligro" type="submit">Eliminar producto</button>
+</form>
+{% endif %}
+<p><a href="/productos">&laquo; Volver a productos</a></p>
+{% endblock %}

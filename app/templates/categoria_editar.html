@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import errores_lista %}
+{% block titulo %}Editar categoría{% endblock %}
+{% block contenido %}
+<h1>Editar categoría</h1>
+{{ errores_lista(none, error) }}
+<form method="post" action="/categorias/{{ c.id }}/editar" class="formulario" novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="nombre">Nombre</label>
+  <input id="nombre" name="nombre" required maxlength="80" value="{{ c.nombre or '' }}">
+  <label for="descripcion">Descripción (opcional)</label>
+  <textarea id="descripcion" name="descripcion" rows="3">{{ c.descripcion or '' }}</textarea>
+  <div class="acciones"><button class="btn btn-primario" type="submit">Guardar</button>
+    <a class="btn btn-claro" href="/categorias">Cancelar</a></div>
+</form>
+{% endblock %}

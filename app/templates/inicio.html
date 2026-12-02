@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import etiqueta_stock %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<h1>Hola, {{ usuario.nombre }}</h1>
+<p class="sub">Resumen general del inventario.</p>
+
+<section class="tarjetas" aria-label="Indicadores">
+  <article class="tarjeta"><h2>Productos activos</h2><p class="cifra">{{ resumen.productos }}</p></article>
+  <article class="tarjeta"><h2>Unidades en existencia</h2><p class="cifra">{{ resumen.unidades }}</p></article>
+  <article class="tarjeta"><h2>Valor del inventario</h2><p class="cifra">{{ resumen.valor | moneda }}</p></article>
+  <article class="tarjeta {% if resumen.bajo %}alerta{% endif %}"><h2>Con bajo stock</h2><p class="cifra">{{ resumen.bajo }}</p></article>
+  <article class="tarjeta"><h2>Entradas (7 días)</h2><p class="cifra">{{ semana.entrada }}</p></article>
+  <article class="tarjeta"><h2>Salidas (7 días)</h2><p class="cifra">{{ semana.salida }}</p></article>
+</section>
+
+<div class="acciones">
+  <a class="btn btn-primario" href="/movimientos/nuevo">Registrar movimiento</a>
+  <a class="btn btn-claro" href="/productos/nuevo">Nuevo producto</a>
+</div>
+
+<div class="dos-col">
+  <section>
+    <h2>Productos con bajo stock</h2>
+    {% if bajo %}
+    <div class="tabla-wrap"><table>
+      <caption class="solo-lectores">Productos con existencia igual o menor al mínimo</caption>
+      <thead><tr><th scope="col">Producto</th><th scope="col" class="num">Existencia</th><th scope="col" class="num">Mínimo</th></tr></thead>
+      <tbody>{% for p in bajo %}
+        <tr><td><a href="/productos/{{ p.id }}">{{ p.nombre }}</a><br><small>{{ p.sku }}</small></td>
+            <td class="num">{{ p.existencia }}</td><td class="num">{{ p.stock_minimo }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="vacio-txt">Todo el inventario está por encima del mínimo.</p>{% endif %}
+  </section>
+  <section>
+    <h2>Últimos movimientos</h2>
+    {% if ultimos %}
+    <div class="tabla-wrap"><table>
+      <caption class="solo-lectores">Últimos movimientos registrados</caption>
+      <thead><tr><th scope="col">Fecha</th><th scope="col">Producto</th><th scope="col">Tipo</th><th scope="col" class="num">Cant.</th></tr></thead>
+      <tbody>{% for m in ultimos %}
+        <tr><td>{{ m.fecha | fecha }}</td><td>{{ m.producto }}</td>
+            <td><span class="chip {{ 'chip-verde' if m.tipo == 'entrada' else 'chip-rojo' }}">{{ m.tipo }}</span></td>
+            <td class="num">{{ m.cantidad }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="vacio-txt">Aún no hay movimientos.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

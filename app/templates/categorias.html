@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import errores_lista %}
+{% block titulo %}Categorías{% endblock %}
+{% block contenido %}
+<h1>Categorías</h1>
+<div class="dos-col">
+  <section>
+    <h2>Registradas</h2>
+    {% if categorias %}
+    <div class="tabla-wrap"><table>
+      <caption class="solo-lectores">Lista de categorías</caption>
+      <thead><tr><th scope="col">Nombre</th><th scope="col" class="num">Productos</th><th scope="col">Acciones</th></tr></thead>
+      <tbody>{% for c in categorias %}
+        <tr><td data-label="Nombre"><strong>{{ c.nombre }}</strong>{% if c.descripcion %}<br><small>{{ c.descripcion }}</small>{% endif %}</td>
+            <td data-label="Productos" class="num">{{ c.productos }}</td>
+            <td data-label="Acciones" class="acc">
+              <a class="btn btn-claro btn-sm" href="/categorias/{{ c.id }}/editar">Editar</a>
+              {% if usuario.rol == 'admin' %}
+              <form method="post" action="/categorias/{{ c.id }}/eliminar" data-confirm="¿Eliminar la categoría {{ c.nombre }}?" class="en-linea">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <button class="btn btn-peligro btn-sm" type="submit">Eliminar</button>
+              </form>{% endif %}
+            </td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="vacio-txt">Aún no hay categorías.</p>{% endif %}
+  </section>
+  <section>
+    <h2>Nueva categoría</h2>
+    {{ errores_lista(none, error) }}
+    <form method="post" action="/categorias" class="formulario" novalidate>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" name="nombre" required maxlength="80" value="{{ form.nombre or '' }}">
+      <label for="descripcion">Descripción (opcional)</label>
+      <textarea id="descripcion" name="descripcion" rows="3">{{ form.descripcion or '' }}</textarea>
+      <button class="btn btn-primario" type="submit">Agregar</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Inventario{% endblock %} · Sistema de Inventario</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+  {% if usuario %}
+  <header class="barra">
+    <div class="barra-in">
+      <a class="marca" href="/" aria-label="Sistema de Inventario, inicio">
+        <span class="marca-ico" aria-hidden="true">&#9638;</span> Inventario SSR
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+      <nav id="menu" class="menu" aria-label="Principal">
+        <a href="/" {% if ruta == '/' %}aria-current="page"{% endif %}>Inicio</a>
+        <a href="/productos" {% if ruta.startswith('/productos') %}aria-current="page"{% endif %}>Productos</a>
+        <a href="/categorias" {% if ruta.startswith('/categorias') %}aria-current="page"{% endif %}>Categorías</a>
+        <a href="/movimientos" {% if ruta.startswith('/movimientos') %}aria-current="page"{% endif %}>Movimientos</a>
+        <a href="/reportes" {% if ruta.startswith('/reportes') %}aria-current="page"{% endif %}>Reportes</a>
+        {% if usuario.rol == 'admin' %}
+        <a href="/usuarios" {% if ruta.startswith('/usuarios') %}aria-current="page"{% endif %}>Usuarios</a>
+        {% endif %}
+        <form class="salir" method="post" action="/logout">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <span class="quien">{{ usuario.nombre }} · {{ usuario.rol }}</span>
+          <button type="submit" class="btn btn-claro btn-sm">Cerrar sesión</button>
+        </form>
+      </nav>
+    </div>
+  </header>
+  {% endif %}
+
+  <main id="contenido" class="contenedor" tabindex="-1">
+    <div aria-live="polite">
+      {% for cat, msg in mensajes %}
+        <p class="aviso aviso-{{ cat }}" role="{{ 'alert' if cat == 'error' else 'status' }}">{{ msg }}</p>
+      {% endfor %}
+    </div>
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="pie">
+    Instituto Tecnológico de Gustavo A. Madero · Desarrollo Web SSR · Proyecto Unidad 4
+  </footer>
+  <script src="{{ url_for('static', path='js/app.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# Plano opcional para publicar en Render (https://render.com)
+databases:
+  - name: inventario-db
+    plan: free
+    databaseName: inventario_ssr
+
+services:
+  - type: web
+    name: inventario-ssr
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /salud
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: inventario-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: HTTPS_ONLY
+        value: "1"
+      - key: SEED_DEMO
+        value: "1"

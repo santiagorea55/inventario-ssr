@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import errores_lista %}
+{% block titulo %}Registrar movimiento{% endblock %}
+{% block contenido %}
+<h1>Registrar movimiento</h1>
+{{ errores_lista(errores, none) }}
+<form method="post" action="/movimientos/nuevo" class="formulario ancho" novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="producto_id">Producto</label>
+  <select id="producto_id" name="producto_id" required>
+    <option value="">Selecciona un producto…</option>
+    {% for p in productos %}<option value="{{ p.id }}" data-existencia="{{ p.existencia }}" {{ 'selected' if m.producto_id == p.id }}>{{ p.sku }} · {{ p.nombre }} (existencia: {{ p.existencia }})</option>{% endfor %}
+  </select>
+  <fieldset>
+    <legend>Tipo de movimiento</legend>
+    <label class="check"><input type="radio" name="tipo" value="entrada" {{ 'checked' if m.tipo == 'entrada' }}> Entrada (compra, devolución, reposición)</label>
+    <label class="check"><input type="radio" name="tipo" value="salida" {{ 'checked' if m.tipo == 'salida' }}> Salida (venta, consumo, merma)</label>
+  </fieldset>
+  <label for="cantidad">Cantidad</label>
+  <input id="cantidad" name="cantidad" type="number" min="1" required value="{{ m.cantidad or '' }}">
+  <p id="ayuda-stock" class="ayuda" aria-live="polite"></p>
+  <label for="motivo">Motivo (opcional)</label>
+  <input id="motivo" name="motivo" maxlength="200" value="{{ m.motivo or '' }}" placeholder="Ej. Compra a proveedor, venta mostrador…">
+  <div class="acciones"><button class="btn btn-primario" type="submit">Registrar</button>
+    <a class="btn btn-claro" href="/movimientos">Cancelar</a></div>
+</form>
+{% endblock %}

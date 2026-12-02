@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import paginacion %}
+{% block titulo %}Movimientos{% endblock %}
+{% block contenido %}
+<div class="encabezado"><h1>Entradas y salidas</h1>
+  <a class="btn btn-primario" href="/movimientos/nuevo">Registrar movimiento</a></div>
+<form method="get" action="/movimientos" class="filtros">
+  <div><label for="tipo">Tipo</label>
+    <select id="tipo" name="tipo">
+      <option value="">Todos</option>
+      <option value="entrada" {{ 'selected' if tipo == 'entrada' }}>Entradas</option>
+      <option value="salida" {{ 'selected' if tipo == 'salida' }}>Salidas</option>
+    </select></div>
+  <div><label for="producto">Producto</label>
+    <select id="producto" name="producto">
+      <option value="">Todos</option>
+      {% for p in productos %}<option value="{{ p.id }}" {{ 'selected' if producto == p.id|string }}>{{ p.sku }} · {{ p.nombre }}</option>{% endfor %}
+    </select></div>
+  <div class="filtros-btn"><button class="btn btn-primario" type="submit">Filtrar</button>
+    <a class="btn btn-claro" href="/movimientos">Limpiar</a></div>
+</form>
+<p class="conteo">{{ total }} movimiento{{ '' if total == 1 else 's' }}</p>
+{% if movimientos %}
+<div class="tabla-wrap"><table>
+  <caption class="solo-lectores">Historial de movimientos</caption>
+  <thead><tr><th scope="col">Fecha</th><th scope="col">Producto</th><th scope="col">Tipo</th><th scope="col" class="num">Cantidad</th><th scope="col">Motivo</th><th scope="col">Usuario</th></tr></thead>
+  <tbody>{% for m in movimientos %}
+    <tr><td data-label="Fecha">{{ m.fecha | fecha }}</td>
+        <td data-label="Producto"><a href="/productos/{{ m.producto_id }}">{{ m.producto }}</a><br><small>{{ m.sku }}</small></td>
+        <td data-label="Tipo"><span class="chip {{ 'chip-verde' if m.tipo == 'entrada' else 'chip-rojo' }}">{{ m.tipo }}</span></td>
+        <td data-label="Cantidad" class="num">{{ m.cantidad }}</td>
+        <td data-label="Motivo">{{ m.motivo or '—' }}</td><td data-label="Usuario">{{ m.usuario or '—' }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{{ paginacion(pagina, paginas, base_qs, '/movimientos') }}
+{% else %}<p class="vacio-txt">No hay movimientos con esos criterios.</p>{% endif %}
+{% endblock %}

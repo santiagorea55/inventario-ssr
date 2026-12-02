@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Error {{ codigo }}{% endblock %}
+{% block contenido %}
+<section class="vacio">
+  <p class="codigo-error">{{ codigo }}</p>
+  <h1>{{ titulo }}</h1>
+  <p>{{ detalle }}</p>
+  <p><a class="btn btn-primario" href="{{ '/' if usuario else '/login' }}">{{ 'Volver al inicio' if usuario else 'Ir a iniciar sesión' }}</a></p>
+</section>
+{% endblock %}

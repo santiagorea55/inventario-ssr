@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<h1>Reportes</h1>
+
+<section>
+  <div class="encabezado"><h2>Existencias valuadas</h2>
+    <a class="btn btn-claro btn-sm" href="/reportes/inventario.csv">Descargar CSV</a></div>
+  <p>Valor total del inventario activo: <strong>{{ valor_total | moneda }}</strong></p>
+  <div class="tabla-wrap"><table>
+    <caption class="solo-lectores">Existencias y valor por producto</caption>
+    <thead><tr><th scope="col">SKU</th><th scope="col">Producto</th><th scope="col">Categoría</th><th scope="col" class="num">Existencia</th><th scope="col" class="num">Precio</th><th scope="col" class="num">Valor</th></tr></thead>
+    <tbody>{% for r in inventario %}
+      <tr><td data-label="SKU">{{ r.sku }}</td><td data-label="Producto">{{ r.nombre }}</td><td data-label="Categoría">{{ r.categoria or '—' }}</td>
+          <td data-label="Existencia" class="num">{{ r.existencia }}</td><td data-label="Precio" class="num">{{ r.precio | moneda }}</td><td data-label="Valor" class="num">{{ r.valor | moneda }}</td></tr>
+    {% endfor %}</tbody>
+    <tfoot><tr><th scope="row" colspan="5">Total</th><td class="num"><strong>{{ valor_total | moneda }}</strong></td></tr></tfoot>
+  </table></div>
+</section>
+
+<section>
+  <h2>Productos con bajo stock</h2>
+  {% if bajo %}
+  <div class="tabla-wrap"><table>
+    <caption class="solo-lectores">Productos por reponer</caption>
+    <thead><tr><th scope="col">SKU</th><th scope="col">Producto</th><th scope="col" class="num">Existencia</th><th scope="col" class="num">Mínimo</th></tr></thead>
+    <tbody>{% for r in bajo %}<tr><td data-label="SKU">{{ r.sku }}</td><td data-label="Producto">{{ r.nombre }}</td><td data-label="Existencia" class="num">{{ r.existencia }}</td><td data-label="Mínimo" class="num">{{ r.stock_minimo }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="vacio-txt">No hay productos por debajo del mínimo.</p>{% endif %}
+</section>
+
+<section>
+  <h2>Movimientos por periodo</h2>
+  <form method="get" action="/reportes" class="filtros">
+    <div><label for="desde">Desde</label><input id="desde" name="desde" type="date" value="{{ desde }}"></div>
+    <div><label for="hasta">Hasta</label><input id="hasta" name="hasta" type="date" value="{{ hasta }}"></div>
+    <div class="filtros-btn"><button class="btn btn-primario" type="submit">Consultar</button>
+      <a class="btn btn-claro" href="/reportes/movimientos.csv?desde={{ desde }}&amp;hasta={{ hasta }}">Descargar CSV</a></div>
+  </form>
+  <section class="tarjetas" aria-label="Totales del periodo">
+    <article class="tarjeta"><h3>Unidades que entraron</h3><p class="cifra">{{ totales.entrada }}</p></article>
+    <article class="tarjeta"><h3>Unidades que salieron</h3><p class="cifra">{{ totales.salida }}</p></article>
+  </section>
+  <div class="dos-col">
+    <div><h3>Top 5 con más salidas</h3>
+      {% if top %}<div class="tabla-wrap"><table>
+        <caption class="solo-lectores">Productos con más unidades de salida</caption>
+        <thead><tr><th scope="col">Producto</th><th scope="col" class="num">Unidades</th></tr></thead>
+        <tbody>{% for r in top %}<tr><td>{{ r.nombre }}<br><small>{{ r.sku }}</small></td><td class="num">{{ r.total }}</td></tr>{% endfor %}</tbody>
+      </table></div>{% else %}<p class="vacio-txt">Sin salidas en el periodo.</p>{% endif %}
+    </div>
+    <div><h3>Movimientos del periodo (máx. 50)</h3>
+      {% if movs %}<div class="tabla-wrap"><table>
+        <caption class="solo-lectores">Movimientos del periodo seleccionado</caption>
+        <thead><tr><th scope="col">Fecha</th><th scope="col">Producto</th><th scope="col">Tipo</th><th scope="col" class="num">Cant.</th></tr></thead>
+        <tbody>{% for r in movs %}<tr><td>{{ r.fecha | fecha }}</td><td>{{ r.producto }}</td>
+          <td><span class="chip {{ 'chip-verde' if r.tipo == 'entrada' else 'chip-rojo' }}">{{ r.tipo }}</span></td><td class="num">{{ r.cantidad }}</td></tr>{% endfor %}</tbody>
+      </table></div>{% else %}<p class="vacio-txt">Sin movimientos en el periodo.</p>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

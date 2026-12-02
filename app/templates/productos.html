@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import paginacion, etiqueta_stock %}
+{% block titulo %}Productos{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>Productos</h1>
+  <a class="btn btn-primario" href="/productos/nuevo">Nuevo producto</a>
+</div>
+
+<form method="get" action="/productos" class="filtros" role="search">
+  <div><label for="q">Buscar por nombre o SKU</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Ej. teclado o COM-001"></div>
+  <div><label for="categoria">Categoría</label>
+    <select id="categoria" name="categoria">
+      <option value="">Todas</option>
+      {% for c in categorias %}<option value="{{ c.id }}" {{ 'selected' if categoria == c.id|string }}>{{ c.nombre }}</option>{% endfor %}
+    </select></div>
+  <div><label for="estado">Estado</label>
+    <select id="estado" name="estado">
+      <option value="activos" {{ 'selected' if estado == 'activos' }}>Activos</option>
+      <option value="bajo" {{ 'selected' if estado == 'bajo' }}>Con bajo stock</option>
+      <option value="inactivos" {{ 'selected' if estado == 'inactivos' }}>Inactivos</option>
+      <option value="todos" {{ 'selected' if estado == 'todos' }}>Todos</option>
+    </select></div>
+  <div class="filtros-btn"><button class="btn btn-primario" type="submit">Filtrar</button>
+    <a class="btn btn-claro" href="/productos">Limpiar</a></div>
+</form>
+
+<p class="conteo">{{ total }} producto{{ '' if total == 1 else 's' }} encontrado{{ '' if total == 1 else 's' }}</p>
+{% if productos %}
+<div class="tabla-wrap"><table>
+  <caption class="solo-lectores">Lista de productos</caption>
+  <thead><tr><th scope="col">SKU</th><th scope="col">Producto</th><th scope="col">Categoría</th>
+    <th scope="col" class="num">Precio</th><th scope="col" class="num">Existencia</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+  <tbody>{% for p in productos %}
+    <tr><td data-label="SKU">{{ p.sku }}</td>
+        <td data-label="Producto"><a href="/productos/{{ p.id }}">{{ p.nombre }}</a></td>
+        <td data-label="Categoría">{{ p.categoria or '—' }}</td>
+        <td data-label="Precio" class="num">{{ p.precio | moneda }}</td>
+        <td data-label="Existencia" class="num">{{ p.existencia }}</td>
+        <td data-label="Estado">{{ etiqueta_stock(p) }}</td>
+        <td data-label="Acciones" class="acc">
+          <a class="btn btn-claro btn-sm" href="/productos/{{ p.id }}/editar">Editar</a>
+          {% if p.activo %}<a class="btn btn-claro btn-sm" href="/movimientos/nuevo?producto={{ p.id }}">Mover</a>{% endif %}
+        </td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{{ paginacion(pagina, paginas, base_qs, '/productos') }}
+{% else %}
+<p class="vacio-txt">No se encontraron productos con esos criterios.</p>
+{% endif %}
+{% endblock %}
